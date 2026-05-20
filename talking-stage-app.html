@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Talking Stage Application — For Your Review</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Special+Elite&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background-color: #1C1A17;
+      background-image:
+        radial-gradient(ellipse at 20% 50%, rgba(80,60,30,0.25) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(60,40,20,0.2) 0%, transparent 50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 3rem 1.5rem 5rem;
+      font-family: 'EB Garamond', Georgia, serif;
+    }
+
+    .document {
+      position: relative;
+      max-width: 740px;
+      width: 100%;
+      background-color: #F7EFD6;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+      padding: 4.5rem 5rem;
+      box-shadow:
+        0 1px 2px rgba(0,0,0,0.15),
+        0 4px 16px rgba(0,0,0,0.25),
+        0 16px 48px rgba(0,0,0,0.4),
+        inset 0 0 80px rgba(180,140,80,0.08);
+      animation: unfold 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+      border-radius: 1px;
+    }
+
+    @keyframes unfold {
+      from { opacity: 0; transform: translateY(24px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Aged edges */
+    .document::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to right, rgba(139,100,40,0.06) 0%, transparent 8%, transparent 92%, rgba(139,100,40,0.06) 100%),
+        linear-gradient(to bottom, rgba(139,100,40,0.04) 0%, transparent 6%, transparent 94%, rgba(139,100,40,0.04) 100%);
+      pointer-events: none;
+      border-radius: 1px;
+    }
+
+    /* Stamp */
+    .stamp {
+      position: absolute;
+      top: 3.5rem;
+      right: 4rem;
+      width: 108px;
+      height: 108px;
+      border: 3.5px solid rgba(170, 35, 35, 0.55);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: rotate(-18deg);
+      opacity: 0.72;
+    }
+    .stamp-inner {
+      width: 88px;
+      height: 88px;
+      border: 1.5px solid rgba(170, 35, 35, 0.35);
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    .stamp .s-top {
+      font-family: 'Special Elite', monospace;
+      color: rgba(170, 35, 35, 0.8);
+      font-size: 8px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+    .stamp .s-main {
+      font-family: 'Special Elite', monospace;
+      color: rgba(170, 35, 35, 0.9);
+      font-size: 12px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      font-weight: bold;
+    }
+    .stamp .s-line {
+      width: 50px;
+      height: 1px;
+      background: rgba(170, 35, 35, 0.4);
+    }
+    .stamp .s-bot {
+      font-family: 'Special Elite', monospace;
+      color: rgba(170, 35, 35, 0.7);
+      font-size: 8px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    /* Header */
+    .doc-header {
+      text-align: center;
+      padding-bottom: 2rem;
+      margin-bottom: 2.5rem;
+      border-bottom: 2px solid #A08858;
+      position: relative;
+    }
+    .doc-header::before, .doc-header::after {
+      content: '◆';
+      position: absolute;
+      bottom: -8px;
+      font-size: 12px;
+      color: #A08858;
+      background: #F7EFD6;
+      padding: 0 6px;
+    }
+    .doc-header::before { left: 50%; transform: translateX(-50%); }
+    .doc-header::after { display: none; }
+
+    .seal {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 1.25rem;
+      opacity: 0.8;
+    }
+
+    .agency-name {
+      font-family: 'Special Elite', monospace;
+      font-size: 9px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #7A6040;
+      margin-bottom: 0.75rem;
+    }
+
+    .doc-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 27px;
+      font-weight: 700;
+      color: #231608;
+      line-height: 1.25;
+      margin-bottom: 0.5rem;
+    }
+
+    .doc-subtitle {
+      font-size: 12px;
+      font-family: 'Special Elite', monospace;
+      color: #9A8060;
+      letter-spacing: 1.5px;
+      margin-bottom: 1rem;
+    }
+
+    .doc-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Special Elite', monospace;
+      font-size: 10px;
+      color: #9A8060;
+      letter-spacing: 0.5px;
+      border-top: 1px dotted #C4AA82;
+      padding-top: 0.75rem;
+      margin-top: 0.5rem;
+    }
+
+    /* Sections */
+    .section {
+      margin-bottom: 2.75rem;
+      animation: fadein 0.6s ease both;
+    }
+    .section:nth-child(2) { animation-delay: 0.1s; }
+    .section:nth-child(3) { animation-delay: 0.2s; }
+    .section:nth-child(4) { animation-delay: 0.3s; }
+    .section:nth-child(5) { animation-delay: 0.4s; }
+
+    @keyframes fadein {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-title {
+      font-family: 'Special Elite', monospace;
+      font-size: 10px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #9A8060;
+      border-bottom: 1px solid #C4AA82;
+      padding-bottom: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 170px 1fr;
+      gap: 0.4rem 1.25rem;
+      margin-bottom: 1rem;
+      align-items: baseline;
+    }
+
+    .form-label {
+      font-family: 'Special Elite', monospace;
+      font-size: 11px;
+      color: #9A8060;
+      letter-spacing: 0.5px;
+      text-align: right;
+      padding-top: 3px;
+    }
+
+    .form-value {
+      font-family: 'Special Elite', monospace;
+      font-size: 15px;
+      color: #1A1008;
+      border-bottom: 1px dotted #C4AA82;
+      padding: 2px 4px 5px;
+      line-height: 1.5;
+    }
+
+    .form-paragraph {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 17px;
+      color: #1A1008;
+      line-height: 1.85;
+      margin-bottom: 1rem;
+      padding-left: 1.25rem;
+      border-left: 2px solid #C4AA82;
+      font-style: italic;
+    }
+
+    .ornamental-divider {
+      text-align: center;
+      color: #C4AA82;
+      letter-spacing: 10px;
+      margin: 0 0 1.5rem;
+      font-size: 14px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .tag {
+      font-family: 'Special Elite', monospace;
+      font-size: 11px;
+      padding: 4px 12px;
+      border: 1px solid #C4AA82;
+      color: #6B5030;
+      border-radius: 1px;
+      background: rgba(196, 170, 130, 0.12);
+    }
+
+    /* Declaration */
+    .declaration {
+      background: rgba(139, 115, 75, 0.06);
+      border: 1px solid #C4AA82;
+      border-left: 3px solid #A08858;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 3rem;
+      font-size: 14px;
+      font-family: 'EB Garamond', Georgia, serif;
+      color: #6B5030;
+      font-style: italic;
+      line-height: 1.75;
+    }
+
+    /* Signature line */
+    .sig-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+    .sig-block {
+      flex: 1;
+      border-bottom: 1px solid #A08858;
+      padding-bottom: 4px;
+    }
+    .sig-label {
+      font-family: 'Special Elite', monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: #9A8060;
+      text-transform: uppercase;
+      margin-top: 6px;
+    }
+    .sig-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-style: italic;
+      color: #231608;
+      line-height: 1;
+      min-height: 32px;
+    }
+
+    /* Decision section */
+    .decision-section {
+      text-align: center;
+      border-top: 2px solid #A08858;
+      padding-top: 2.75rem;
+      position: relative;
+    }
+    .decision-section::before {
+      content: '◆';
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #A08858;
+      background: #F7EFD6;
+      padding: 0 6px;
+      font-size: 12px;
+    }
+
+    .decision-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #231608;
+      margin-bottom: 0.4rem;
+    }
+
+    .decision-sub {
+      font-family: 'Special Elite', monospace;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      color: #9A8060;
+      margin-bottom: 2.25rem;
+      text-transform: uppercase;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 2rem;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-accept {
+      font-family: 'Special Elite', monospace;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      font-size: 12px;
+      padding: 15px 40px;
+      background: #2A4E2C;
+      color: #D4EDD5;
+      border: 2px solid #1C3A1E;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      border-radius: 1px;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-accept:hover {
+      background: #1C3A1E;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(30, 70, 32, 0.3);
+    }
+    .btn-accept:active { transform: translateY(0); }
+
+    .btn-decline-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sure-msg {
+      font-family: 'Special Elite', monospace;
+      font-size: 11px;
+      color: rgba(160, 30, 30, 0.8);
+      letter-spacing: 0.5px;
+      min-height: 18px;
+      transition: opacity 0.3s;
+      opacity: 0;
+    }
+    .sure-msg.visible { opacity: 1; }
+
+    .btn-decline {
+      font-family: 'Special Elite', monospace;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      font-size: 12px;
+      padding: 15px 40px;
+      background: transparent;
+      color: rgba(160, 30, 30, 0.65);
+      border: 2px solid rgba(160, 30, 30, 0.35);
+      cursor: pointer;
+      border-radius: 1px;
+      transition: transform 0.5s cubic-bezier(0.34, 1.2, 0.64, 1), background 0.2s;
+      transform-origin: center center;
+    }
+    .btn-decline:hover { background: rgba(160, 30, 30, 0.05); }
+    .btn-decline:active { filter: brightness(0.9); }
+
+    /* Footer */
+    .doc-footer {
+      margin-top: 3rem;
+      text-align: center;
+      font-family: 'Special Elite', monospace;
+      font-size: 9px;
+      color: #B09870;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      line-height: 1.8;
+      border-top: 1px dotted #C4AA82;
+      padding-top: 1.25rem;
+    }
+
+    /* Redirect overlay */
+    .redirect-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(24,18,8,0.0);
+      transition: background 0.5s;
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+    }
+    .redirect-overlay.show {
+      display: flex;
+      background: rgba(24,18,8,0.85);
+    }
+    .redirect-msg {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      color: #F7EFD6;
+      font-style: italic;
+      opacity: 0;
+      transition: opacity 0.4s 0.2s;
+    }
+    .redirect-overlay.show .redirect-msg { opacity: 1; }
+
+    @media (max-width: 580px) {
+      .document { padding: 2.75rem 1.75rem; }
+      .doc-title { font-size: 22px; }
+      .form-row { grid-template-columns: 1fr; }
+      .form-label { text-align: left; }
+      .stamp { top: 2rem; right: 1.5rem; width: 80px; height: 80px; }
+      .stamp-inner { width: 64px; height: 64px; }
+      .stamp .s-main { font-size: 9px; }
+      .doc-meta { flex-direction: column; gap: 4px; font-size: 9px; }
+      .sig-row { flex-direction: column; gap: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="redirect-overlay" id="overlay">
+    <p class="redirect-msg" id="overlayMsg">Opening your file...</p>
+  </div>
+
+  <div class="document">
+
+    <!-- Stamp -->
+    <div class="stamp" aria-hidden="true">
+      <div class="stamp-inner">
+        <span class="s-top">Status</span>
+        <div class="s-line"></div>
+        <span class="s-main">Pending</span>
+        <div class="s-line"></div>
+        <span class="s-bot">Your Review</span>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header class="doc-header">
+      <svg class="seal" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="30" cy="30" r="27" fill="none" stroke="#A08858" stroke-width="1.2"/>
+        <circle cx="30" cy="30" r="21" fill="none" stroke="#A08858" stroke-width="0.6"/>
+        <g transform="translate(30,30)" fill="#A08858">
+          <polygon points="0,-12 2.5,-4 10,-4 4,1.5 6,9.5 0,5 -6,9.5 -4,1.5 -10,-4 -2.5,-4" opacity="0.45"/>
+          <circle r="5" fill="none" stroke="#A08858" stroke-width="0.8"/>
+          <circle r="2.5" opacity="0.5"/>
+        </g>
+        <defs>
+          <path id="cp" d="M 4,30 A 26,26 0 1,1 4.001,30"/>
+        </defs>
+        <text font-family="'Special Elite', monospace" font-size="4.2" fill="#A08858" letter-spacing="2.2">
+          <textPath href="#cp">· DEPT. OF TALKING STAGES · OFFICIAL ·</textPath>
+        </text>
+      </svg>
+
+      <p class="agency-name">Office of Interpersonal Affairs &nbsp;·&nbsp; Talking Stage Division</p>
+      <h1 class="doc-title">Official Application for<br>Talking Stage Consideration</h1>
+      <p class="doc-subtitle">Form TS&#8209;01 &nbsp;·&nbsp; To Be Reviewed at Your Convenience</p>
+
+      <div class="doc-meta">
+        <!-- ✏️  EDIT: Case number, your initials, and the date you're sending this -->
+        <span>Case No. TS-2025-[INITIALS]</span>
+        <span>Filed: [DATE]</span>
+        <span>Status: Pending Decision</span>
+      </div>
+    </header>
+
+    <!-- Section I -->
+    <section class="section">
+      <div class="section-title">Section I &mdash; Personal Information</div>
+
+      <!-- ✏️  EDIT ALL FIELDS BELOW with your real info -->
+      <div class="form-row">
+        <span class="form-label">Full Name</span>
+        <span class="form-value">[Ryard Seth L. Dimaunahan]</span>
+      </div>
+      <div class="form-row">
+        <span class="form-label">Age</span>
+        <span class="form-value">[Y22] years old</span>
+      </div>
+      <div class="form-row">
+        <span class="form-label">Based In</span>
+        <span class="form-value">[Talamban, Cebu City, Cebu]</span>
+      </div>
+      <div class="form-row">
+        <span class="form-label">Occupation</span>
+        <span class="form-value">[Well we just graduated, but applying for master's and well software dev rn]</span>
+      </div>
+      <div class="form-row">
+        <span class="form-label">Known Aliases</span>
+        <span class="form-value">[Ry/Yard]</span>
+      </div>
+    </section>
+
+    <!-- Section II -->
+    <section class="section">
+      <div class="section-title">Section II &mdash; Personal Statement</div>
+      <div class="ornamental-divider">&middot; &middot; &middot;</div>
+
+      <!-- ✏️  EDIT: Write a short, charming about-me paragraph. Be honest and a little playful. -->
+      <p class="form-paragraph">
+        [You already know me as an obviously chalant person. T_T , I just try to be as sincere as possible and stick to my own principles. Because I believe that our principles are all we amount to. ]
+      </p>
+    </section>
+
+    <!-- Section III -->
+    <section class="section">
+      <div class="section-title">Section III &mdash; Interests &amp; Qualifications</div>
+
+      <!-- ✏️  EDIT: Replace tags with your actual hobbies and skills -->
+      <div class="form-row" style="margin-bottom: 1.25rem;">
+        <span class="form-label" style="padding-top: 0;">Hobbies</span>
+        <div class="tags">
+          <span class="tag">[Research]</span>
+          <span class="tag">[Badminton]</span>
+          <span class="tag">[Table Tennis]</span>
+          <span class="tag">[Gym]</span>
+d	  <span class="tag">[Painting]</span>
+        </div>
+      </div>
+
+      <div class="form-row" style="margin-bottom: 1.25rem;">
+        <span class="form-label" style="padding-top: 0;">Certified Skills</span>
+        <div class="tags">
+          <span class="tag">[Theoretical/Experimental/Computational Physics]</span>
+          <span class="tag">[Cooking]</span>
+          <span class="tag">[Dancing]</span>
+        </div>
+      </div>
+
+      <!-- ✏️  EDIT: Something endearing or self-aware -->
+      <div class="form-row">
+        <span class="form-label">Known Weaknesses</span>
+        <span class="form-value">[I get too ambitious at times]</span>
+      </div>
+
+      <!-- ✏️  EDIT: A fun or surprising fact -->
+      <div class="form-row">
+        <span class="form-label">Fun Fact on File</span>
+        <span class="form-value">[I am very busy pls send help T_T]</span>
+      </div>
+    </section>
+
+    <!-- Section IV -->
+    <section class="section">
+      <div class="section-title">Section IV &mdash; Why This Application Merits Approval</div>
+      <div class="ornamental-divider">&middot; &middot; &middot;</div>
+
+      <!-- ✏️  EDIT: Your pitch. Why should she get to know you? Warm, genuine, maybe a little funny. -->
+      <p class="form-paragraph">
+        [I know we have only really been made aware of each other for a very short period. But you make me so curious and enamored, that I hope you will allow me to get to know. p.s. either way you still get the video I swear  p.s.s. I know this is corny but it's also funny hahahaha]
+      </p>
+    </section>
+
+    <!-- Declaration -->
+    <div class="declaration">
+      &ldquo;I, the undersigned applicant, hereby declare that the information contained herein is accurate to the best of my knowledge. I understand that the recipient holds full authority in this matter and that all decisions are final, binding, and deeply considered. I also acknowledge that there is absolutely no pressure and that this application was submitted entirely in good faith &mdash; and perhaps with a touch of audacity.&rdquo;
+    </div>
+
+    <!-- Signature -->
+    <div class="sig-row">
+      <div class="sig-block">
+        <!-- ✏️  EDIT: Your name in the signature spot -->
+        <div class="sig-value">[Dimaunahan, Ryard Seth L.]</div>
+        <div class="sig-label">Applicant Signature</div>
+      </div>
+      <div class="sig-block" style="max-width: 160px;">
+        <!-- ✏️  EDIT: The date you're sending -->
+        <div class="sig-value" style="font-size: 16px; padding-top: 8px;">[Date - you(?)]</div>
+        <div class="sig-label">Date Filed</div>
+      </div>
+    </div>
+
+    <!-- Decision -->
+    <div class="decision-section" style="margin-top: 3rem;">
+      <p class="decision-title">Your Verdict, Please</p>
+      <p class="decision-sub">Both options come with a file attached &nbsp;&middot;&nbsp; No pressure &nbsp;&middot;&nbsp; Truly</p>
+
+      <div class="buttons">
+        <button class="btn-accept" id="btnAccept">&#10003; &nbsp; Accept Application</button>
+
+        <div class="btn-decline-col">
+          <span class="sure-msg" id="sureMsg" aria-live="polite"></span>
+          <button class="btn-decline" id="btnDecline">&#10007; &nbsp; Decline</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="doc-footer">
+      <p>Office of Talking Stage Affairs &nbsp;&middot;&nbsp; Form TS&#8209;01 &nbsp;&middot;&nbsp; For Personal Use Only</p>
+      <p>This document expires never. Applicant reserves the right to reapply indefinitely.</p>
+    </footer>
+
+  </div>
+
+  <script>
+    // =============================================
+    // ✏️  PASTE YOUR VIDEO / FILE URL RIGHT HERE
+    // =============================================
+    const FILE_URL = 'https://drive.google.com/file/d/1pfESQMOwfGXiQmRAojoEIpHWoYZ_zFip/view?usp=sharing';
+    // =============================================
+
+    const btnAccept  = document.getElementById('btnAccept');
+    const btnDecline = document.getElementById('btnDecline');
+    const sureMsg    = document.getElementById('sureMsg');
+    const overlay    = document.getElementById('overlay');
+    const overlayMsg = document.getElementById('overlayMsg');
+
+    let declineClicks = 0;
+    let currentScale  = 1;
+
+    const declineMessages = [
+      'Are you sure...? 🤔',
+      'Really sure though? 😅',
+      'Last chance to change your mind 😔',
+      'Okay, noted... redirecting anyway 😂'
+    ];
+
+    function goToFile(msg) {
+      overlayMsg.textContent = msg;
+      overlay.classList.add('show');
+      setTimeout(() => { window.location.href = FILE_URL; }, 900);
+    }
+
+    btnAccept.addEventListener('click', () => {
+      goToFile('Great choice. Opening your file...');
+    });
+
+    btnDecline.addEventListener('click', () => {
+      declineClicks++;
+
+      if (declineClicks >= 4) {
+        goToFile('Okay, okay... opening the file anyway. 😄');
+        return;
+      }
+
+      sureMsg.textContent = declineMessages[declineClicks - 1];
+      sureMsg.classList.add('visible');
+
+      currentScale = currentScale * 0.7;
+      btnDecline.style.transform = `scale(${currentScale})`;
+
+      if (declineClicks === 3) {
+        setTimeout(() => {
+          goToFile('Okay, okay... opening the file anyway. 😄');
+        }, 1100);
+      }
+    });
+  </script>
+
+</body>
+</html>
